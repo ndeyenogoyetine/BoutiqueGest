@@ -64,8 +64,31 @@ def ajouter_produit(stock, code, nom, prix, quantite, seuil=None):
 
 
 # ========== US4 Vente (membre B) ==========
-# (à compléter par le membre B)
+
+def enregistrer_entree(stock, code, quantite):
+    """Ajoute une quantité reçue au stock. Refuse une quantité nulle, négative ou non entière."""
+    produit = _produit(stock, code)
+    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
+        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
+    produit["stock"] += quantite
+    return produit["stock"]
 
 
 # ========== US5 Alerte de stock bas (membre B) ==========
-# (à compléter par le membre B)
+def en_alerte(produit):
+    """Vrai si le stock du produit est inférieur ou égal à son seuil d'alerte."""
+    return produit["stock"] <= produit["seuil"]
+
+
+def produits_en_alerte(stock):
+    """Liste des codes des produits dont le stock est bas."""
+    return sorted(code for code, produit in stock.items() if en_alerte(produit))
+
+# ---------- outil interne ----------
+
+def _produit(stock, code):
+    if code not in stock:
+        raise ProduitInconnu(f"Produit inconnu : {code}")
+    return stock[code]
+
+
