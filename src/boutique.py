@@ -93,7 +93,14 @@ def supprimer_produit(stock, code):
 
 
 # ========== US3 Entrée en stock (membre A) ==========
-# (à compléter par le membre A)
+
+def enregistrer_entree(stock, code, quantite):
+    """Ajoute une quantité reçue au stock. Refuse une quantité nulle, négative ou non entière."""
+    produit = _produit(stock, code)
+    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
+        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
+    produit["stock"] += quantite
+    return produit["stock"]
 
 
 # ========== US4 Vente (membre B) ==========
