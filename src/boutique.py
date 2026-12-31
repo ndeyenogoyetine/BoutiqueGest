@@ -43,7 +43,30 @@ def _produit(stock, code):
 
 
 # ========== US1 Connexion (membre A) ==========
-# (à compléter par le membre A)
+def _empreinte(sel, mot_de_passe):
+    return hashlib.sha256((sel + mot_de_passe).encode("utf-8")).hexdigest()
+
+
+def creer_utilisateur(utilisateurs, login, mot_de_passe, role):
+    """Enregistre un utilisateur ; seul le hash du mot de passe est conservé.
+
+    (Pour le projet : SHA-256 avec sel. En production, utiliser bcrypt ou argon2.)
+    """
+    sel = os.urandom(8).hex()
+    utilisateurs[login] = {"role": role, "sel": sel,
+                           "hash": _empreinte(sel, mot_de_passe)}
+
+
+def connecter(utilisateurs, login, mot_de_passe):
+    """Retourne le rôle de l'utilisateur, ou lève ConnexionRefusee."""
+    message = "Identifiant ou mot de passe incorrect"
+    utilisateur = utilisateurs.get(login)
+    if utilisateur is None:
+        raise ConnexionRefusee(message)
+    if not hmac.compare_digest(_empreinte(utilisateur["sel"], mot_de_passe),
+                               utilisateur["hash"]):
+        raise ConnexionRefusee(message)
+    return utilisateur["role"]
 
 
 # ========== US2 Produits (membre A) ==========
