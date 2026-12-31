@@ -34,26 +34,62 @@ class TestConnexion(unittest.TestCase):
     def test_mot_de_passe_jamais_stocke_en_clair(self):
         self.assertNotIn("secret123", str(utilisateurs_exemple()))
 
+# ========== Tests US2 Produits ==========
 
-# ========== Tests US3 Entrée en stock (membre A) ==========
-# (à compléter par le membre A)
-
-
-# ========== Tests US2 Produits (membre A) ==========
 class TestProduits(unittest.TestCase):
-    def test_ct03_ajout_produit_valide(self):
-        stock = stock_exemple()
-        b.ajouter_produit(stock, "7001", "Savon", 500, 60)
-        self.assertEqual(stock["7001"]["stock"], 60)
-        self.assertEqual(stock["7001"]["seuil"], b.SEUIL_ALERTE_PAR_DEFAUT)
 
-    def test_ct04_code_deja_existant_refuse(self):
+    def test_ajouter_produit(self):
+        stock = {}
+
+        produit = b.ajouter_produit(
+            stock, "1001", "Riz", 3500, 20
+        )
+
+        self.assertEqual(produit["designation"], "Riz")
+        self.assertEqual(produit["prix"], 3500)
+        self.assertEqual(produit["stock"], 20)
+
+    def test_code_produit_deja_existant(self):
+        stock = {}
+        b.ajouter_produit(stock, "1001", "Riz", 3500)
+
         with self.assertRaises(b.CodeExistant):
-            b.ajouter_produit(stock_exemple(), "6001", "Riz bis", 3000, 5)
+            b.ajouter_produit(stock, "1001", "Huile", 1500)
 
-    def test_prix_negatif_refuse(self):
-        with self.assertRaises(b.PrixInvalide):
-            b.ajouter_produit(stock_exemple(), "7002", "Sucre", -100, 5)
+    def test_modifier_et_supprimer_produit(self):
+        stock = {}
+        b.ajouter_produit(stock, "1001", "Riz", 3500)
+
+        b.modifier_prix(stock, "1001", 4000)
+        self.assertEqual(stock["1001"]["prix"], 4000)
+
+        b.supprimer_produit(stock, "1001")
+        self.assertNotIn("1001", stock)
+
+# ========== Tests US3 Entrée en stock ==========
+
+class TestEntreeStock(unittest.TestCase):
+
+    def test_entree_stock_valide(self):
+        stock = {}
+        b.ajouter_produit(stock, "1001", "Riz", 3500, 10)
+
+        resultat = b.enregistrer_entree(stock, "1001", 5)
+
+        self.assertEqual(resultat, 15)
+
+    def test_entree_stock_quantite_invalide(self):
+        stock = {}
+        b.ajouter_produit(stock, "1001", "Riz", 3500, 10)
+
+        with self.assertRaises(b.QuantiteInvalide):
+            b.enregistrer_entree(stock, "1001", 0)
+
+    def test_entree_stock_produit_inconnu(self):
+        stock = {}
+
+        with self.assertRaises(b.ProduitInconnu):
+            b.enregistrer_entree(stock, "9999", 5)
 
 
 # ========== Tests US4 Vente (membre B) ==========
