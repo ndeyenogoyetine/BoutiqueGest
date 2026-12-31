@@ -4,7 +4,7 @@ import hmac
 import os
 
 # Seuil d'alerte appliqué aux nouveaux produits (quantité en stock).
-SEUIL_ALERTE_PAR_DEFAUT = 8
+SEUIL_ALERTE_PAR_DEFAUT = 10
 
 
 class BoutiqueErreur(Exception):
@@ -43,26 +43,30 @@ def _produit(stock, code):
 
 
 # ========== US1 Connexion (membre A) ==========
-def hasher_mot_de_passe(mot_de_passe, sel):
-    """Retourne l'empreinte (hash) du mot de passe : on ne stocke jamais le mot de passe en clair."""
-    return hashlib.pbkdf2_hmac("sha256", mot_de_passe.encode("utf-8"), sel.encode("utf-8"), 100_000).hex()
+def _empreinte(sel, mot_de_passe):
+    return hashlib.sha256((sel + mot_de_passe).encode("utf-8")).hexdigest()
 
 
-def creer_utilisateur(login, mot_de_passe, role, sel):
-    return {"login": login, "role": role, "sel": sel, "hash": hasher_mot_de_passe(mot_de_passe, sel)}
+def creer_utilisateur(utilisateurs, login, mot_de_passe, role):
+    """Enregistre un utilisateur ; seul le hash du mot de passe est conservé.
+
+    (Pour le projet : SHA-256 avec sel. En production, utiliser bcrypt ou argon2.)
+    """
+    sel = os.urandom(8).hex()
+    utilisateurs[login] = {"role": role, "sel": sel,
+                           "hash": _empreinte(sel, mot_de_passe)}
 
 
-def authentifier(utilisateurs, login, mot_de_passe):
-    """Retourne l'utilisateur si le login et le mot de passe sont corrects, sinon None."""
+def connecter(utilisateurs, login, mot_de_passe):
+    """Retourne le rôle de l'utilisateur, ou lève ConnexionRefusee."""
+    message = "Identifiant ou mot de passe incorrect"
     utilisateur = utilisateurs.get(login)
     if utilisateur is None:
-        return None
-    empreinte = hasher_mot_de_passe(mot_de_passe, utilisateur["sel"])
-    if hmac.compare_digest(empreinte, utilisateur["hash"]):
-        return utilisateur
-    return None
-
-
+        raise ConnexionRefusee(message)
+    if not hmac.compare_digest(_empreinte(utilisateur["sel"], mot_de_passe),
+                               utilisateur["hash"]):
+        raise ConnexionRefusee(message)
+    return utilisateur["role"]
 
 
 # ========== US2 Produits (membre A) ==========
@@ -79,41 +83,12 @@ def ajouter_produit(stock, code, nom, prix, quantite, seuil=None):
 
 
 # ========== US3 Entrée en stock (membre A) ==========
-def enregistrer_entree(stock, code, quantite):
-    """Ajoute une quantité reçue au stock. Refuse une quantité nulle, négative ou non entière."""
-    produit = _produit(stock, code)
-    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
-        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
-    produit["stock"] += quantite
-    return produit["stock"]
+# (à compléter par le membre A)
 
 
 # ========== US4 Vente (membre B) ==========
-
-def enregistrer_entree(stock, code, quantite):
-    """Ajoute une quantité reçue au stock. Refuse une quantité nulle, négative ou non entière."""
-    produit = _produit(stock, code)
-    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
-        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
-    produit["stock"] += quantite
-    return produit["stock"]
+# (à compléter par le membre B)
 
 
 # ========== US5 Alerte de stock bas (membre B) ==========
-def en_alerte(produit):
-    """Vrai si le stock du produit est inférieur ou égal à son seuil d'alerte."""
-    return produit["stock"] <= produit["seuil"]
-
-
-def produits_en_alerte(stock):
-    """Liste des codes des produits dont le stock est bas."""
-    return sorted(code for code, produit in stock.items() if en_alerte(produit))
-
-# ---------- outil interne ----------
-
-def _produit(stock, code):
-    if code not in stock:
-        raise ProduitInconnu(f"Produit inconnu : {code}")
-    return stock[code]
-
-
+# (à compléter par le membre B)
