@@ -47,7 +47,16 @@ def _produit(stock, code):
 
 
 # ========== US2 Produits (membre A) ==========
-# (à compléter par le membre A)
+def ajouter_produit(stock, code, nom, prix, quantite, seuil=None):
+    """Crée un produit ; refuse un code existant ou un prix négatif."""
+    if code in stock:
+        raise CodeExistant("Le code existe déjà")
+    if prix < 0:
+        raise PrixInvalide("Le prix ne peut pas être négatif")
+    if not isinstance(quantite, int) or quantite < 0:
+        raise QuantiteInvalide("Quantité entière positive ou nulle requise")
+    stock[code] = {"nom": nom, "prix": prix, "stock": quantite,
+                   "seuil": SEUIL_ALERTE_PAR_DEFAUT if seuil is None else seuil}
 
 
 # ========== US3 Entrée en stock (membre A) ==========
