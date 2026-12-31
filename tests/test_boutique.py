@@ -40,7 +40,20 @@ class TestConnexion(unittest.TestCase):
 
 
 # ========== Tests US2 Produits (membre A) ==========
-# (à compléter par le membre A)
+class TestProduits(unittest.TestCase):
+    def test_ct03_ajout_produit_valide(self):
+        stock = stock_exemple()
+        b.ajouter_produit(stock, "7001", "Savon", 500, 60)
+        self.assertEqual(stock["7001"]["stock"], 60)
+        self.assertEqual(stock["7001"]["seuil"], b.SEUIL_ALERTE_PAR_DEFAUT)
+
+    def test_ct04_code_deja_existant_refuse(self):
+        with self.assertRaises(b.CodeExistant):
+            b.ajouter_produit(stock_exemple(), "6001", "Riz bis", 3000, 5)
+
+    def test_prix_negatif_refuse(self):
+        with self.assertRaises(b.PrixInvalide):
+            b.ajouter_produit(stock_exemple(), "7002", "Sucre", -100, 5)
 
 
 # ========== Tests US4 Vente (membre B) ==========
