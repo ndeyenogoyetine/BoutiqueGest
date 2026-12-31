@@ -12,7 +12,18 @@ def stock_exemple():
 
 
 # ========== Tests US5 Alerte (membre B) ==========
-# (à compléter par le membre B)
+class TestAlerte(unittest.TestCase):
+    def test_ct10_stock_egal_ou_inferieur_au_seuil_declenche_l_alerte(self):
+        stock = stock_exemple()
+        self.assertIn("6002", b.produits_en_alerte(stock))       # 3 < 5
+        self.assertNotIn("6001", b.produits_en_alerte(stock))    # 24 > 5
+        stock["6001"]["stock"] = 5                               # égal au seuil
+        self.assertIn("6001", b.produits_en_alerte(stock))
+
+    def test_ct11_stock_superieur_au_seuil_sans_alerte(self):
+        stock = stock_exemple()
+        b.enregistrer_entree(stock, "6002", 10)                  # stock = 13
+        self.assertNotIn("6002", b.produits_en_alerte(stock))
 
 
 # ========== Tests US1 Connexion (membre A) ==========
