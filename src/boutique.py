@@ -70,16 +70,61 @@ def connecter(utilisateurs, login, mot_de_passe):
 
 
 # ========== US2 Produits (membre A) ==========
-# (à compléter par le membre A)
+def ajouter_produit(stock, code, designation, prix, quantite=0, seuil=SEUIL_ALERTE_PAR_DEFAUT):
+    if code in stock:
+        raise CodeExistant(f"Le code {code} existe déjà")
+    if prix <= 0:
+        raise PrixInvalide("Le prix doit être strictement positif")
+    stock[code] = {"designation": designation, "prix": prix, "stock": quantite, "seuil": seuil}
+    return stock[code]
+
+
+def modifier_prix(stock, code, nouveau_prix):
+    produit = _produit(stock, code)
+    if nouveau_prix <= 0:
+        raise PrixInvalide("Le prix doit être strictement positif")
+    produit["prix"] = nouveau_prix
+    return produit
+
+
+def supprimer_produit(stock, code):
+    _produit(stock, code)
+    del stock[code]
 
 
 # ========== US3 Entrée en stock (membre A) ==========
-# (à compléter par le membre A)
+
+def enregistrer_entree(stock, code, quantite):
+    """Ajoute une quantité reçue au stock. Refuse une quantité nulle, négative ou non entière."""
+    produit = _produit(stock, code)
+    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
+        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
+    produit["stock"] += quantite
+    return produit["stock"]
 
 
-# ========== US4 Vente (membre B) ==========
-# (à compléter par le membre B)
 
+# ========== US4 Vente ==========
 
-# ========== US5 Alerte de stock bas (membre B) ==========
-# (à compléter par le membre B)
+def enregistrer_vente(stock, code, quantite):
+    """Enregistre une vente et retourne le montant total."""
+    produit = _produit(stock, code)
+
+    if not isinstance(quantite, int) or isinstance(quantite, bool) or quantite <= 0:
+        raise QuantiteInvalide("La quantité doit être un entier strictement positif")
+
+    if produit["stock"] < quantite:
+        raise StockInsuffisant("Stock insuffisant pour cette vente")
+
+    produit["stock"] -= quantite
+    return produit["prix"] * quantite
+
+# ========== US5 Alerte de stock bas ==========
+
+def produits_en_alerte(stock):
+    """Retourne les produits dont le stock est inférieur ou égal au seuil."""
+    return {
+        code: produit
+        for code, produit in stock.items()
+        if produit["stock"] <= produit["seuil"]
+    }
