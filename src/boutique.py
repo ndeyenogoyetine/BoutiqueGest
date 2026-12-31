@@ -59,4 +59,6 @@ def _produit(stock, code):
 
 
 # ========== US5 Alerte de stock bas (membre B) ==========
-# (à compléter par le membre B)
+def produits_en_alerte(stock):
+    """Codes des produits dont le stock est inférieur ou égal au seuil."""
+    return [code for code, p in stock.items() if p["stock"] <= p["seuil"]]
