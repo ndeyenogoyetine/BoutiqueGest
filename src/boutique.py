@@ -4,7 +4,7 @@ import hmac
 import os
 
 # Seuil d'alerte appliqué aux nouveaux produits (quantité en stock).
-SEUIL_ALERTE_PAR_DEFAUT = 5
+SEUIL_ALERTE_PAR_DEFAUT = 10
 
 
 class BoutiqueErreur(Exception):
