@@ -20,8 +20,18 @@ def stock_exemple():
 
 
 # ========== Tests US3 Entrée en stock (membre A) ==========
-# (à compléter par le membre A)
+class TestEntree(unittest.TestCase):
+    def test_ct05_entree_de_10_fait_passer_le_stock_de_3_a_13(self):
+        stock = stock_exemple()
+        b.enregistrer_entree(stock, "6002", 10)
+        self.assertEqual(stock["6002"]["stock"], 13)
 
+    def test_ct06_quantite_nulle_ou_negative_refusee(self):
+        stock = stock_exemple()
+        for quantite in (0, -5):
+            with self.assertRaises(b.QuantiteInvalide):
+                b.enregistrer_entree(stock, "6002", quantite)
+        self.assertEqual(stock["6002"]["stock"], 3)
 
 # ========== Tests US2 Produits (membre A) ==========
 # (à compléter par le membre A)
