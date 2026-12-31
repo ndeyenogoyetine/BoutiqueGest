@@ -70,7 +70,26 @@ def connecter(utilisateurs, login, mot_de_passe):
 
 
 # ========== US2 Produits (membre A) ==========
-# (à compléter par le membre A)
+def ajouter_produit(stock, code, designation, prix, quantite=0, seuil=SEUIL_ALERTE_PAR_DEFAUT):
+    if code in stock:
+        raise ProduitExistant(f"Le code {code} existe déjà")
+    if prix <= 0:
+        raise PrixInvalide("Le prix doit être strictement positif")
+    stock[code] = {"designation": designation, "prix": prix, "stock": quantite, "seuil": seuil}
+    return stock[code]
+
+
+def modifier_prix(stock, code, nouveau_prix):
+    produit = _produit(stock, code)
+    if nouveau_prix <= 0:
+        raise PrixInvalide("Le prix doit être strictement positif")
+    produit["prix"] = nouveau_prix
+    return produit
+
+
+def supprimer_produit(stock, code):
+    _produit(stock, code)
+    del stock[code]
 
 
 # ========== US3 Entrée en stock (membre A) ==========
