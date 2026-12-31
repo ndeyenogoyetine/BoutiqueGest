@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Secrets : ne jamais versionner de mot de passe ou de clé
+.env
+*.key
+secrets.*
+
+# Fichiers de l'éditeur et du système
+.idea/
+.vscode/
+.DS_Store
+*.log
